@@ -75,7 +75,6 @@ function zvm_after_init() {
 
 # /modules/ -------------------------------------------------------------------
 
-source $ZDOTDIR/modules/agent-safehouse.sh
 source $ZDOTDIR/modules/aliases.sh
 source $ZDOTDIR/modules/android.sh
 source $ZDOTDIR/modules/fintual.sh

@@ -1,5 +1,4 @@
-alias ai="safe-claude"
-alias unsafe-ai="unsafe-claude"
+alias ai="claude --dangerously-skip-permissions"
 
 alias cd="z"
 

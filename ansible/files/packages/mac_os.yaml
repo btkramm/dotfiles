@@ -1,6 +1,5 @@
 taps:
   - FelixKratz/formulae
-  - eugene1g/safehouse
   - koekeishiya/formulae
   - smudge/smudge
 
@@ -14,10 +13,6 @@ packages:
   - docker
   - docker-buildx
   - docker-compose
-
-  # AI
-
-  - eugene1g/safehouse/agent-safehouse
 
   # Raycast / Night Light
 

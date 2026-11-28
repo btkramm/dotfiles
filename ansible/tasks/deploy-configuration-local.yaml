@@ -16,12 +16,6 @@
         dest: "{{ ansible_facts.env.HOME }}/.zshenv"
         state: link
 
-    - name: Create "agent-safehouse" symlink
-      ansible.builtin.file:
-        src: "{{ configuration_from_dir }}/agent-safehouse"
-        dest: "{{ configuration_symlinks_to_dir }}/agent-safehouse"
-        state: link
-
     - name: Create "claude" symlink
       ansible.builtin.file:
         src: "{{ configuration_from_dir }}/claude"

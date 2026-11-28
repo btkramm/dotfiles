@@ -58,18 +58,6 @@
         dest: "{{ configuration_symlinks_to_dir }}/opencode"
         state: link
 
-    - name: Ensure ".orca" directory exists
-      ansible.builtin.file:
-        path: "{{ ansible_facts.env.HOME }}/.orca"
-        state: directory
-        mode: "0755"
-
-    - name: Create "orca/keybindings.json" symlink
-      ansible.builtin.file:
-        src: "{{ configuration_from_dir }}/orca/keybindings.json"
-        dest: "{{ ansible_facts.env.HOME }}/.orca/keybindings.json"
-        state: link
-
     - name: Create "pi" symlink
       ansible.builtin.file:
         src: "{{ configuration_from_dir }}/pi"

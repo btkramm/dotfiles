@@ -43,9 +43,9 @@ if ! mmdc -q -i "$input" -o "$png" -c "$config" -b transparent "${sizing[@]}" 2>
 
   # The error repeats the diagram text. Remove the color codes of `mmdc`, then
   # all control bytes. Thus the text cannot send escape sequences.
-  grep -Ev '\((file|https?)://' "$error_log" |
-    sed -E $'s/\033\\[[0-9;]*m//g' |
-    tr -d '\000-\010\013-\037\177'
+  grep -Ev '\((file|https?)://' "$error_log" \
+    | sed -E $'s/\033\\[[0-9;]*m//g' \
+    | tr -d '\000-\010\013-\037\177'
 
   printf '\nPress any key to close.'
   read -rsn1

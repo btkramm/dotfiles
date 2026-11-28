@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Format the shell scripts"
+
+set -e
+
+source .mise/shell-files.sh
+
+shfmt -i 2 -bn -ci -s -sr -w "${shfmt_files[@]}"

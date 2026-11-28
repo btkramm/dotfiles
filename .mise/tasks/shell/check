@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Lint the shell scripts and check their format"
+
+set -e
+
+source .mise/shell-files.sh
+
+shellcheck "${files[@]}"
+
+shfmt -i 2 -bn -ci -s -sr -d "${shfmt_files[@]}"

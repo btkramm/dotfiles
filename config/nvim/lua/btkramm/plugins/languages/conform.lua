@@ -3,7 +3,7 @@ return {
 
   opts = {
     formatters = {
-      shfmt = { args = { '-i', '2', '-bn', '-ci', '-kp', '-s', '-sr' } },
+      shfmt = { args = { '-i', '2', '-bn', '-ci', '-s', '-sr' } },
     },
 
     formatters_by_ft = {

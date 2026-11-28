@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Format Lua and shell scripts"
+#MISE depends=["lua:fix", "shell:fix"]
+
+echo "All fixes applied!"

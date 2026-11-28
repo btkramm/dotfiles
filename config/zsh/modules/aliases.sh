@@ -8,7 +8,7 @@ alias pwb="git rev-parse --abbrev-ref HEAD"
 
 alias sg="ast-grep"
 
-alias ssh="kitten ssh"
+[[ -n $KITTY_WINDOW_ID ]] && alias ssh="kitten ssh"
 
 alias sync="brew update && brew upgrade && brew cleanup && ya pkg upgrade"
 

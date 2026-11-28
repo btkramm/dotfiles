@@ -16,6 +16,8 @@ config/zsh/modules/secrets.sh
 
 # Pi
 
+config/pi/agent/auth.json
+config/pi/agent/auth.json
 config/pi/agent/sessions/
 
 # Claude Code

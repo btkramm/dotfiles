@@ -5,7 +5,8 @@ vim.g.maplocalleader = ' '
 
 vim.keymap.set('', '<Space>', '<Nop>', { noremap = true, nowait = true, silent = true })
 
--- @start lazy.nvim
+-- lazy.nvim
+
 local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
 
 if not vim.uv.fs_stat(lazypath) then
@@ -25,7 +26,6 @@ if not vim.uv.fs_stat(lazypath) then
 end
 
 vim.opt.rtp:prepend(lazypath)
--- @end lazy.nvim
 
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1

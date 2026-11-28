@@ -65,15 +65,14 @@ return {
 
       settings = {
         pyright = {
-          -- Using Ruff's import organizer
+          -- Ruff organizes the imports.
 
           disableOrganizeImports = true,
         },
 
         python = {
           analysis = {
-            -- Ignore all files for analysis to exclusively use Ruff for
-            -- linting
+            -- Pyright analyzes no files. Ruff does all the linting.
 
             ignore = { '*' },
           },

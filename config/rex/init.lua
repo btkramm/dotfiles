@@ -232,8 +232,8 @@ rex.bind('cmd+k', 'pane.send_key', { key = 'ctrl+l' })
 
 -- Miscellaneous - NOP --------------------------------------------------------
 
--- Unbound keys reach the terminal with their native encoding; pane.send_key
--- does not deliver cmd+* to Neovim as <D-*>.
+-- Unbound keys reach the terminal with their native encoding. `pane.send_key`
+-- does not send `cmd+*` to Neovim as `<D-*>`.
 
 rex.unbind('cmd+enter')
 rex.unbind('cmd+n')

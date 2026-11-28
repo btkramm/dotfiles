@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Change the shell directory to the last yazi directory. See:
 # https://yazi-rs.github.io/docs/quick-start/#shell-wrapper
 
 function y() {

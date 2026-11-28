@@ -3,7 +3,7 @@ vim.api.nvim_set_hl(0, 'FloatTitle', { fg = '#F0F3F6' })
 vim.api.nvim_set_hl(0, 'FloatBorder', { fg = '#F0F3F6' })
 vim.api.nvim_set_hl(0, 'NormalFloat', { bg = 'NONE' })
 
--- Git & Fugitive
+-- Git and Fugitive
 
 vim.api.nvim_set_hl(0, 'gitHash', { fg = '#DBB7FF' })
 

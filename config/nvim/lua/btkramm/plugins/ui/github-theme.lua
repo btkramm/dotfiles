@@ -18,7 +18,7 @@ return {
 
     local BG = C.from_hex('#0A0C10')
 
-    -- Git & Fugitive
+    -- Git and Fugitive
 
     vim.api.nvim_set_hl(0, 'Added', {
       fg = C(palette.scale.green[3]):to_css(),

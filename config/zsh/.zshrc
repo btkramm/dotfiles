@@ -73,7 +73,7 @@ function zvm_after_init() {
   source $(brew --prefix)/opt/fzf/shell/key-bindings.zsh
 }
 
-# /modules/ -------------------------------------------------------------------
+# Modules ---------------------------------------------------------------------
 
 source $ZDOTDIR/modules/aliases.sh
 source $ZDOTDIR/modules/fintual.sh

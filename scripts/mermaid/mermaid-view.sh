@@ -5,8 +5,8 @@ set -u
 input="$1"
 config="$(dirname "$0")/mermaid-config.json"
 
-# `fintual.sh` points Puppeteer at a chromium that can be missing. `mmdc` needs
-# the `chrome-headless-shell` that it pins.
+# `fintual.sh` stops Puppeteer from downloading a browser. `mmdc` needs the
+# `chrome-headless-shell` that it pins.
 unset PUPPETEER_EXECUTABLE_PATH PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
 
 tmp_dir=$(mktemp -d)

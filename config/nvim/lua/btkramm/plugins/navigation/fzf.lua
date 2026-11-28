@@ -60,11 +60,12 @@ return {
         branches = {
           cmd = 'git br --color=always --format="%(if)%(HEAD)%(then)* %(color:green)%(else)  %(if)%(worktreepath)%(then)%(color:cyan)%(else)%(color:white)%(end)%(end)%(refname:short)%(color:reset)"',
 
-          -- `fzf-lua` colors branches with a `fn_transform` (Lua function),
-          -- which forces wrapping the command in an `nvim` instance
-          -- (`spawn.lua`) and adds ~850ms of load time. Our `--format` already
-          -- colors via `--color=always`, so we disable it to let `fzf` run the
-          -- command directly (~55ms).
+          -- `fzf-lua` colors the branches with a `fn_transform` (a Lua
+          -- function). Then it must run the command in an `nvim` instance
+          -- (`spawn.lua`). This adds approximately 850 ms to the load time. Our
+          -- `--format` already colors with `--color=always`. Thus we disable
+          -- `fn_transform`, and `fzf` runs the command directly (approximately
+          -- 55 ms).
           fn_transform = false,
 
           actions = {

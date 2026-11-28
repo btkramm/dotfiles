@@ -43,7 +43,7 @@
 	st = status
 	sw = !sh $DOTDIR/scripts/git-sw.sh
 
-# Performance Optimization ----------------------------------------------------
+# Performance optimization ----------------------------------------------------
 
 [core]
 	commitGraph = true
@@ -68,7 +68,7 @@
 [lfs]
 	locksverify = false
 
-# Conditional Includes --------------------------------------------------------
+# Conditional includes --------------------------------------------------------
 
 [includeIf "gitdir:~/personal/"]
 	path = ~/personal/.gitconfig

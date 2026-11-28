@@ -23,7 +23,8 @@ return {
 
         local language = vim.treesitter.language.get_lang(vim.bo[e.buf].filetype)
 
-        -- Without an indents query, the indentexpr of Vim is better.
+        -- When a language has no indents query, the Vim `indentexpr` indents
+        -- better.
         if language and vim.treesitter.query.get(language, 'indents') then
           vim.bo[e.buf].indentexpr = [[v:lua.require'nvim-treesitter'.indentexpr()]]
         end

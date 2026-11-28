@@ -14,11 +14,11 @@ packages:
   - docker-buildx
   - docker-compose
 
-  # Raycast / Night Light
+  # Night Light (Raycast)
 
   - smudge/smudge/nightlight
 
-  # yabai & skhd & JankyBorders
+  # yabai, skhd and JankyBorders
 
   - asmvik/formulae/skhd
   - asmvik/formulae/yabai

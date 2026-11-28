@@ -24,7 +24,7 @@ packages:
   - zip
   - zoxide
 
-  # NeoVim
+  # Neovim
 
   - luarocks
   - neovim

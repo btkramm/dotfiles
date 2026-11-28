@@ -53,8 +53,8 @@ return {
         local is_qf = vim.bo.filetype == 'qf'
 
         if is_qf then
-          -- Jump to a normal window first to avoid inheriting the QuickFix's
-          -- window height.
+          -- Go to a normal window first. If not, the new window gets the
+          -- height of the QuickFix window.
 
           vim.cmd('wincmd p')
 
@@ -76,8 +76,8 @@ return {
         local is_qf = vim.bo.filetype == 'qf'
 
         if is_qf then
-          -- Jump to a normal window first to avoid inheriting the QuickFix's
-          -- window height.
+          -- Go to a normal window first. If not, the new window gets the
+          -- height of the QuickFix window.
 
           vim.cmd('wincmd p')
 

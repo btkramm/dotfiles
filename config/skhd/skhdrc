@@ -1,4 +1,4 @@
-# Yabai - Windows -------------------------------------------------------------
+# yabai - Windows -------------------------------------------------------------
 
 # Focus window
 
@@ -24,7 +24,7 @@ lalt - g : yabai -m window --toggle native-fullscreen
 
 lalt - t : yabai -m window --toggle float; yabai -m window --grid 4:4:1:1:2:2
 
-# Yabai - Spaces --------------------------------------------------------------
+# yabai - Spaces --------------------------------------------------------------
 
 # Focus space
 
@@ -47,7 +47,7 @@ shift + alt - 0 : yabai -m space --balance
 lalt - r : yabai -m space --rotate 90
 shift + lalt - r : yabai -m space --rotate 270
 
-# Yabai - Windows & Spaces ----------------------------------------------------
+# yabai - Windows and spaces --------------------------------------------------
 
 # Send window to space and focus
 
@@ -61,7 +61,7 @@ shift + cmd - 7 : yabai -m window --space $(yabai -m query --spaces | jq -r 'map
 shift + cmd - 8 : yabai -m window --space $(yabai -m query --spaces | jq -r 'map(select(."is-native-fullscreen" == false))[7].index'); yabai -m space --focus $(yabai -m query --spaces | jq -r 'map(select(."is-native-fullscreen" == false))[7].index')
 shift + cmd - 9 : yabai -m window --space $(yabai -m query --spaces | jq -r 'map(select(."is-native-fullscreen" == false))[8].index'); yabai -m space --focus $(yabai -m query --spaces | jq -r 'map(select(."is-native-fullscreen" == false))[8].index')
 
-# Yabai - Applications --------------------------------------------------------
+# yabai - Applications --------------------------------------------------------
 
 # Open application
 

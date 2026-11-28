@@ -1,6 +1,6 @@
 taps:
+  - asmvik/formulae
   - FelixKratz/formulae
-  - koekeishiya/formulae
   - smudge/smudge
 
 packages:
@@ -20,7 +20,7 @@ packages:
 
   # yabai & skhd & JankyBorders
 
-  - koekeishiya/formulae/skhd
-  - koekeishiya/formulae/yabai
+  - asmvik/formulae/skhd
+  - asmvik/formulae/yabai
 
   - FelixKratz/formulae/borders

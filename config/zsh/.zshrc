@@ -76,9 +76,7 @@ function zvm_after_init() {
 # /modules/ -------------------------------------------------------------------
 
 source $ZDOTDIR/modules/aliases.sh
-source $ZDOTDIR/modules/android.sh
 source $ZDOTDIR/modules/fintual.sh
-source $ZDOTDIR/modules/flutter.sh
 source $ZDOTDIR/modules/fnm.sh
 source $ZDOTDIR/modules/fzf.sh
 source $ZDOTDIR/modules/utils.sh
@@ -93,7 +91,7 @@ source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-# pipx ------------------------------------------------------------------------
+# uv --------------------------------------------------------------------------
 
 export PATH="$PATH:$HOME/.local/bin"
 
@@ -113,10 +111,6 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 
   export PKG_CONFIG_PATH="/opt/homebrew/opt/postgresql@16/lib/pkgconfig"
 fi
-
-# OpenCode --------------------------------------------------------------------
-
-export PATH=/Users/btkramm/.opencode/bin:$PATH
 
 # mise ------------------------------------------------------------------------
 

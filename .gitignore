@@ -23,9 +23,6 @@ config/pi/agent/sessions/
 config/claude/
 
 !config/claude/CLAUDE.md
-!config/claude/agents/
-!config/claude/commands/
-!config/claude/hooks/
 !config/claude/keybindings.json
 !config/claude/skills/
 !config/claude/themes/github-dark-high-contrast.json

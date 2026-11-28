@@ -5,3 +5,7 @@ pyrightconfig.json
 # Obsidian
 
 .obsidian
+
+# Claude Code
+
+**/.claude/settings.local.json

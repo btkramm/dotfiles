@@ -26,15 +26,10 @@
     - name: Deploy configuration symlinks for localhost
       ansible.builtin.import_tasks: ../tasks/deploy-configuration-local.yaml
 
-- name: Install linux-specific packages and deploy remote configuration
+- name: Deploy remote configuration
   hosts: linux
 
   tasks:
-    - name: Install Linux common packages
-      ansible.builtin.include_tasks: ../tasks/install-packages.yaml
-      vars:
-        packages_file: ../files/packages/linux_common.yaml
-
     - name: Deploy configuration files to remote host
       ansible.builtin.import_tasks: ../tasks/deploy-configuration-remote.yaml
 

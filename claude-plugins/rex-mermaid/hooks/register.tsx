@@ -35,17 +35,17 @@ function succeeded(result: { deny?: unknown; isError?: boolean }): boolean {
   return result.deny === undefined && result.isError !== true
 }
 
-async function addDiagrams($: EngineInterface, sources: readonly string[]): Promise<void> {
-  if (sources.length === 0) return
+async function rememberDiagrams($: EngineInterface, sources: readonly string[]): Promise<number[]> {
+  if (sources.length === 0) return []
 
-  let addedNumbers: number[] = []
+  let diagramNumbers: number[] = []
 
   // `update` can run this function again when the list changes. Thus it must
   // compute everything from `current`.
   await update($, diagrams, current => {
     const list = [...current]
 
-    addedNumbers = sources.map(source => {
+    diagramNumbers = sources.map(source => {
       const known = list.find(diagram => diagram.source === source)
 
       if (known !== undefined) return known.number
@@ -60,7 +60,15 @@ async function addDiagrams($: EngineInterface, sources: readonly string[]): Prom
     return list.slice(-MAX_DIAGRAMS)
   })
 
-  await update($, bandNumbers, current => [...new Set([...current, ...addedNumbers])])
+  return diagramNumbers
+}
+
+async function addDiagrams($: EngineInterface, sources: readonly string[]): Promise<void> {
+  if (sources.length === 0) return
+
+  const diagramNumbers = await rememberDiagrams($, sources)
+
+  await update($, bandNumbers, current => [...new Set([...current, ...diagramNumbers])])
   await update($, isBandHidden, () => false)
 }
 
@@ -122,6 +130,35 @@ export const register: Register = on => {
     if (succeeded(result)) await addDiagrams($, mermaidBlocks(e.new_string))
 
     return result
+  })
+
+  on('ui.render', { component: 'CodeBlock' }, async ($, e, next) => {
+    const source = e.props.source.trim()
+
+    if (e.props.language !== 'mermaid' || !e.props.isClosed || source === '') return next(e)
+
+    const { Button, Text } = $.ui.resolve(e)
+
+    // The block can show before `turn.step` adds its diagram to the list. Thus
+    // the press adds the diagram when the list does not have it.
+    const press = async () => {
+      const [number] = await rememberDiagrams($, [source])
+      const diagram = (await read($, diagrams)).find(known => known.number === number)
+
+      if (diagram === undefined) return
+
+      const error = await openInRex($, diagram)
+
+      if (error !== undefined) $.ui.toast(error)
+    }
+
+    // A Button can hold only text. Thus the block shows its source as plain
+    // text, and a click on any part of it opens the diagram.
+    return (
+      <Button key="diagram-block" plain onPress={press}>
+        <Text>{source}</Text>
+      </Button>
+    )
   })
 
   on('command.run', { command: 'mermaid' }, async ($, e) => {

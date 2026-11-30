@@ -66,6 +66,43 @@ test('a written file with diagrams shows a band whose buttons open them in Rex',
   await ui.unmount()
 })
 
+test('a click on a closed Mermaid block opens its diagram in Rex, and other blocks draw as before', async ($, on) => {
+  const runs: (readonly string[])[] = []
+
+  mock.env(on, { REX_SESSION: 'session:1', REX_BLOCK: 'block:1' })
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data', CLAUDE_CODE_SESSION_ID: 'abc' } }))
+  on('fs.write', () => ({ value: undefined }))
+  on('process.run', (_, e) => {
+    runs.push(e.argv)
+
+    return { value: { exitCode: 0, stdout: '', stderr: '' } }
+  })
+
+  const block = (language: string, isClosed: boolean) =>
+    $.ui.mount({
+      plugin: 'rex-mermaid',
+      component: 'CodeBlock',
+      surface: 'terminal',
+      props: { language, source: 'flowchart LR\n  A --> B\n', isClosed },
+    })
+
+  for (const other of [await block('python', true), await block('mermaid', false)]) {
+    expect(await other.findAll({ type: 'Button' })).toHaveLength(0)
+
+    await other.unmount()
+  }
+
+  const ui = await block('mermaid', true)
+
+  await ui.press({ key: 'diagram-block' })
+
+  expect(runs).toEqual([
+    ['rex', 'do', '-s', 'session:1', '-b', 'block:1', 'mermaid_preview', 'file=/data/diagram-abc-1.mmd'],
+  ])
+
+  await ui.unmount()
+})
+
 test('/mermaid explains when there is nothing to open or no Rex around', async ($, on) => {
   mock.env(on, {})
   on('tool.call', () => ({ result: {} }))

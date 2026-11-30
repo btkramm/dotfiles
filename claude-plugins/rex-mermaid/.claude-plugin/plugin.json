@@ -1,6 +1,0 @@
-{
-  "name": "rex-mermaid",
-  "version": "0.1.0",
-  "description": "Open a Mermaid diagram in a Rex floating pane when you click its block in an answer.",
-  "types": "./types/index.d.ts"
-}

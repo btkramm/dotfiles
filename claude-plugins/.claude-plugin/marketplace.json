@@ -5,14 +5,9 @@
   },
   "plugins": [
     {
-      "name": "rex-mermaid",
-      "description": "Open a Mermaid diagram in a Rex floating pane when you click its block in an answer.",
-      "source": "./rex-mermaid"
-    },
-    {
-      "name": "rex-images",
-      "description": "Open a local image in a Rex floating pane when you click its path in an answer.",
-      "source": "./rex-images"
+      "name": "rex-preview",
+      "description": "Open a local image or a Mermaid diagram in a Rex floating pane when you click it in an answer.",
+      "source": "./rex-preview"
     }
   ]
 }

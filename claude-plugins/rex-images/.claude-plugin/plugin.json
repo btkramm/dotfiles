@@ -1,6 +1,0 @@
-{
-  "name": "rex-images",
-  "version": "0.1.0",
-  "description": "Open a local image in a Rex floating pane when you click its path in an answer.",
-  "types": "./types/index.d.ts"
-}

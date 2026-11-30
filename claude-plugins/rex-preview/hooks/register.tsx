@@ -1,7 +1,11 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
+import type { Diagram } from '../types'
+
 const MAX_IMAGES = 50
+
+const MAX_DIAGRAMS = 50
 
 const IMAGE_EXTENSION = String.raw`\.(?:png|jpe?g|gif|webp|svg|tiff?|avif|jxl|qoi)`
 const ENDS_WITH_IMAGE_EXTENSION = new RegExp(`${IMAGE_EXTENSION}$`, 'i')
@@ -17,11 +21,63 @@ const BARE_MENTION = new RegExp(
   'gim',
 )
 
-const images = atom({ plugin: 'rex-images', key: 'images' } as const, [], { shape: 'images-1' })
+const MERMAID_FENCE = /(```|~~~)mermaid[^\n]*\n([\s\S]*?)\n[ \t]*\1/g
+
+const images = atom({ plugin: 'rex-preview', key: 'images' } as const, [], { shape: 'images-1' })
+
+const diagrams = atom({ plugin: 'rex-preview', key: 'diagrams' } as const, [], { shape: 'diagrams-1' })
 
 // Each redraw checks the same paths again. This map keeps the result until the
 // module reloads.
 const isFileByPath = new Map<string, boolean>()
+
+export type MessagePart = { kind: 'markdown'; text: string } | { kind: 'mermaid'; source: string }
+
+type RexAction = 'image_preview' | 'mermaid_preview'
+
+export function mermaidBlocks(text: string): string[] {
+  return [...text.matchAll(MERMAID_FENCE)].map(match => (match[2] ?? '').trim()).filter(source => source !== '')
+}
+
+export function diagramKind(source: string): string {
+  const lines = source.split('\n').map(line => line.trim())
+  let isFrontmatter = lines[0] === '---'
+
+  for (const line of lines.slice(isFrontmatter ? 1 : 0)) {
+    if (isFrontmatter) {
+      if (line === '---') isFrontmatter = false
+
+      continue
+    }
+
+    if (line !== '' && !line.startsWith('%%')) return line.split(/\s/)[0] ?? 'diagram'
+  }
+
+  return 'diagram'
+}
+
+export function messageParts(text: string): MessagePart[] {
+  const parts: MessagePart[] = []
+  let partEnd = 0
+
+  const addMarkdown = (markdown: string) => {
+    if (markdown.trim() !== '') parts.push({ kind: 'markdown', text: markdown.trim() })
+  }
+
+  for (const match of text.matchAll(MERMAID_FENCE)) {
+    const source = (match[2] ?? '').trim()
+
+    if (source === '') continue
+
+    addMarkdown(text.slice(partEnd, match.index))
+    parts.push({ kind: 'mermaid', source })
+    partEnd = match.index + match[0].length
+  }
+
+  addMarkdown(text.slice(partEnd))
+
+  return parts
+}
 
 function normalizedMention(rawMention: string): string | undefined {
   const mention = rawMention.trim().replace(/^file:\/\//, '')
@@ -98,6 +154,10 @@ function basename(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1)
 }
 
+function succeeded(result: { deny?: unknown; isError?: boolean }): boolean {
+  return result.deny === undefined && result.isError !== true
+}
+
 async function isFile($: EngineInterface, path: string): Promise<boolean> {
   const cachedIsFile = isFileByPath.get(path)
 
@@ -145,24 +205,90 @@ async function rememberImages($: EngineInterface, paths: readonly string[]): Pro
   })
 }
 
-async function openInRex($: EngineInterface, path: string): Promise<string | undefined> {
+async function rememberDiagrams($: EngineInterface, sources: readonly string[]): Promise<number[]> {
+  if (sources.length === 0) return []
+
+  let diagramNumbers: number[] = []
+
+  // `update` can run this function again when the list changes. Thus it must
+  // compute everything from `current`.
+  await update($, diagrams, current => {
+    const list = [...current]
+
+    diagramNumbers = sources.map(source => {
+      const known = list.find(diagram => diagram.source === source)
+
+      if (known !== undefined) return known.number
+
+      const number = (list.at(-1)?.number ?? 0) + 1
+
+      list.push({ number, kind: diagramKind(source), source })
+
+      return number
+    })
+
+    return list.slice(-MAX_DIAGRAMS)
+  })
+
+  return diagramNumbers
+}
+
+async function openInRex(
+  $: EngineInterface,
+  action: RexAction,
+  fileOf: () => Promise<string>,
+  description: string,
+): Promise<string | undefined> {
   const session = await $.env.get('REX_SESSION')
   const block = await $.env.get('REX_BLOCK')
 
   if (session === undefined || block === undefined) return 'Claude Code is not running inside Rex.'
 
-  const result = await $.process.run(['rex', 'do', '-s', session, '-b', block, 'image_preview', `file=${path}`])
+  const file = await fileOf()
+  const result = await $.process.run(['rex', 'do', '-s', session, '-b', block, action, `file=${file}`])
 
-  if (result.exitCode !== 0) return `rex could not open image ${basename(path)}: ${result.stderr.trim()}`
+  if (result.exitCode !== 0) return `rex could not open ${description}: ${result.stderr.trim()}`
 
   return undefined
+}
+
+function openImage($: EngineInterface, path: string): Promise<string | undefined> {
+  return openInRex($, 'image_preview', async () => path, `image ${basename(path)}`)
+}
+
+function openDiagram($: EngineInterface, diagram: Diagram): Promise<string | undefined> {
+  const writeDiagram = async () => {
+    // All sessions share `CLAUDE_PLUGIN_DATA`, and each session numbers its
+    // diagrams from 1. The session ID keeps the file names apart.
+    const { CLAUDE_PLUGIN_DATA, CLAUDE_CODE_SESSION_ID } = await $.process.hookEnv()
+    const file = `${CLAUDE_PLUGIN_DATA}/diagram-${CLAUDE_CODE_SESSION_ID}-${diagram.number}.mmd`
+
+    await $.fs.write(file, `${diagram.source}\n`)
+
+    return file
+  }
+
+  return openInRex($, 'mermaid_preview', writeDiagram, `diagram #${diagram.number}`)
+}
+
+// The block can show before `turn.step` adds its diagram to the list. Thus the
+// press adds the diagram when the list does not have it.
+async function openDiagramSource($: EngineInterface, source: string): Promise<void> {
+  const [number] = await rememberDiagrams($, [source])
+  const diagram = (await read($, diagrams)).find(known => known.number === number)
+
+  if (diagram === undefined) return
+
+  const error = await openDiagram($, diagram)
+
+  if (error !== undefined) $.ui.toast(error)
 }
 
 async function openLink($: EngineInterface, href: string): Promise<void> {
   const path = href.startsWith('file://') ? decodeURIComponent(new URL(href).pathname) : undefined
 
   if (path !== undefined && ENDS_WITH_IMAGE_EXTENSION.test(path)) {
-    const error = await openInRex($, path)
+    const error = await openImage($, path)
 
     if (error !== undefined) $.ui.toast(error)
 
@@ -180,6 +306,10 @@ export const register: Register = on => {
       name: 'image',
       description: 'Open an image of this session in a Rex floating pane ([n] or list)',
     })
+    await $.command.register({
+      name: 'mermaid',
+      description: 'Open a Mermaid diagram of this session in a Rex floating pane ([n] or list)',
+    })
 
     return next(e)
   })
@@ -191,9 +321,44 @@ export const register: Register = on => {
       const pathByMention = await imagePathByMention($, step.answer)
 
       await rememberImages($, [...new Set(pathByMention.values())])
+      await rememberDiagrams($, mermaidBlocks(step.answer))
     }
 
     return step
+  })
+
+  on('tool.call', { tool: 'Write' }, async ($, e, next) => {
+    const result = await next(e)
+
+    if (succeeded(result)) {
+      await rememberDiagrams($, e.file_path.endsWith('.mmd') ? [e.content.trim()] : mermaidBlocks(e.content))
+    }
+
+    return result
+  })
+
+  on('tool.call', { tool: 'Edit' }, async ($, e, next) => {
+    const result = await next(e)
+
+    if (succeeded(result)) await rememberDiagrams($, mermaidBlocks(e.new_string))
+
+    return result
+  })
+
+  on('ui.render', { component: 'CodeBlock' }, async ($, e, next) => {
+    const source = e.props.source.trim()
+
+    if (e.props.language !== 'mermaid' || !e.props.isClosed || source === '') return next(e)
+
+    const { Button, Text } = $.ui.resolve(e)
+
+    // A Button can hold only text. Thus the block shows its source as plain
+    // text, and a click on any part of it opens the diagram.
+    return (
+      <Button key="diagram-block" plain onPress={() => openDiagramSource($, source)}>
+        <Text>{source}</Text>
+      </Button>
+    )
   })
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
@@ -209,7 +374,19 @@ export const register: Register = on => {
       return path === undefined ? undefined : fileUrl(path)
     })
 
-    const { Box, Markdown, Text } = $.ui.resolve(e)
+    const { Box, Button, Markdown, Text } = $.ui.resolve(e)
+
+    // The engine raises `CodeBlock` only for a message that the hooks pass on.
+    // This tree replaces the message. Thus it draws the Mermaid blocks itself.
+    const parts = messageParts(linkedText).map((part, index) =>
+      part.kind === 'markdown' ? (
+        <Markdown key={`image-links-${index}`} text={part.text} onLinkPress={link => openLink($, link.href)} />
+      ) : (
+        <Button key={`diagram-block-${index}`} plain onPress={() => openDiagramSource($, part.source)}>
+          <Text>{part.source}</Text>
+        </Button>
+      ),
+    )
 
     // When the plugin draws the message, the engine does not draw the bullet.
     // Thus the plugin draws it.
@@ -218,8 +395,8 @@ export const register: Register = on => {
         <Box width={2} flexShrink={0}>
           <Text>{e.props.isFirstOfReply ? '⏺' : ' '}</Text>
         </Box>
-        <Box flexGrow={1} flexShrink={1}>
-          <Markdown key="image-links" text={linkedText} onLinkPress={link => openLink($, link.href)} />
+        <Box flexDirection="column" gap={1} flexGrow={1} flexShrink={1}>
+          {parts}
         </Box>
       </Box>
     )
@@ -240,8 +417,30 @@ export const register: Register = on => {
 
     if (image === undefined) return { text: `No image #${arg}. Run /image list to see them.`, isTextDisplayOnly: true }
 
-    const error = await openInRex($, image.path)
+    const error = await openImage($, image.path)
 
     return { text: error ?? `Opened image #${image.number} (${basename(image.path)}) in Rex.`, isTextDisplayOnly: true }
+  })
+
+  on('command.run', { command: 'mermaid' }, async ($, e) => {
+    const list = await read($, diagrams)
+    const arg = e.args.trim()
+
+    if (list.length === 0) return { text: 'No Mermaid diagrams in this session yet.', isTextDisplayOnly: true }
+
+    if (arg === 'list') {
+      return { text: list.map(diagram => `#${diagram.number} ${diagram.kind}`).join('\n'), isTextDisplayOnly: true }
+    }
+
+    const wantedNumber = arg.replace(/^#/, '')
+    const diagram = arg === '' ? list.at(-1) : list.find(known => String(known.number) === wantedNumber)
+
+    if (diagram === undefined) {
+      return { text: `No diagram #${arg}. Run /mermaid list to see them.`, isTextDisplayOnly: true }
+    }
+
+    const error = await openDiagram($, diagram)
+
+    return { text: error ?? `Opened diagram #${diagram.number} (${diagram.kind}) in Rex.`, isTextDisplayOnly: true }
   })
 }

@@ -7,8 +7,6 @@ const MAX_DIAGRAMS = 50
 const FENCE = /(```|~~~)mermaid[^\n]*\n([\s\S]*?)\n[ \t]*\1/g
 
 const diagrams = atom({ plugin: 'rex-mermaid', key: 'diagrams' } as const, [], { shape: 'diagrams-1' })
-const bandNumbers = atom({ plugin: 'rex-mermaid', key: 'bandNumbers' } as const, [], { shape: 'bandNumbers-1' })
-const isBandHidden = atom({ plugin: 'rex-mermaid', key: 'isBandHidden' } as const, false)
 
 export function mermaidBlocks(text: string): string[] {
   return [...text.matchAll(FENCE)].map(match => (match[2] ?? '').trim()).filter(source => source !== '')
@@ -63,15 +61,6 @@ async function rememberDiagrams($: EngineInterface, sources: readonly string[]):
   return diagramNumbers
 }
 
-async function addDiagrams($: EngineInterface, sources: readonly string[]): Promise<void> {
-  if (sources.length === 0) return
-
-  const diagramNumbers = await rememberDiagrams($, sources)
-
-  await update($, bandNumbers, current => [...new Set([...current, ...diagramNumbers])])
-  await update($, isBandHidden, () => false)
-}
-
 async function openInRex($: EngineInterface, diagram: Diagram): Promise<string | undefined> {
   const session = await $.env.get('REX_SESSION')
   const block = await $.env.get('REX_BLOCK')
@@ -105,11 +94,7 @@ export const register: Register = on => {
   on('turn.step', async function* ($, e, next) {
     const step = yield* next(e)
 
-    if (e.agentId === undefined) {
-      if (e.index === 0) await update($, bandNumbers, () => [])
-
-      await addDiagrams($, mermaidBlocks(step.answer))
-    }
+    if (e.agentId === undefined) await rememberDiagrams($, mermaidBlocks(step.answer))
 
     return step
   })
@@ -118,7 +103,7 @@ export const register: Register = on => {
     const result = await next(e)
 
     if (succeeded(result)) {
-      await addDiagrams($, e.file_path.endsWith('.mmd') ? [e.content.trim()] : mermaidBlocks(e.content))
+      await rememberDiagrams($, e.file_path.endsWith('.mmd') ? [e.content.trim()] : mermaidBlocks(e.content))
     }
 
     return result
@@ -127,7 +112,7 @@ export const register: Register = on => {
   on('tool.call', { tool: 'Edit' }, async ($, e, next) => {
     const result = await next(e)
 
-    if (succeeded(result)) await addDiagrams($, mermaidBlocks(e.new_string))
+    if (succeeded(result)) await rememberDiagrams($, mermaidBlocks(e.new_string))
 
     return result
   })
@@ -181,34 +166,5 @@ export const register: Register = on => {
     const error = await openInRex($, diagram)
 
     return { text: error ?? `Opened diagram #${diagram.number} (${diagram.kind}) in Rex.`, isTextDisplayOnly: true }
-  })
-
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const numbers = await read($, bandNumbers)
-
-    if (e.props.hasSurvey || numbers.length === 0 || (await read($, isBandHidden))) return next(e)
-
-    const shown = (await read($, diagrams)).filter(diagram => numbers.includes(diagram.number))
-
-    if (shown.length === 0) return next(e)
-
-    const { Box, Button, Text } = $.ui.resolve(e)
-
-    const press = async (diagram: Diagram) => {
-      const error = await openInRex($, diagram)
-
-      if (error !== undefined) $.ui.toast(error)
-    }
-
-    return (
-      <Box>
-        <Text dimColor>Mermaid </Text>
-        {shown.map(diagram => (
-          <Button key={`open-${diagram.number}`} label={`#${diagram.number} ${diagram.kind}`} onPress={() => press(diagram)} />
-        ))}
-        <Text> </Text>
-        <Button key="hide" label="Hide" onPress={() => update($, isBandHidden, () => true)} />
-      </Box>
-    )
   })
 }

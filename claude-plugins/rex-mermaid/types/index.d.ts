@@ -4,8 +4,6 @@ declare module 'claude-code' {
   interface PluginState {
     'rex-mermaid': {
       diagrams: Shaped<Diagram[]>
-      bandNumbers: Shaped<number[]>
-      isBandHidden: boolean
     }
   }
 }

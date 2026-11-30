@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "rex-mermaid",
-      "description": "Open the Mermaid diagrams an agent writes in a Rex floating pane.",
+      "description": "Open a Mermaid diagram in a Rex floating pane when you click its block in an answer.",
       "source": "./rex-mermaid"
     },
     {

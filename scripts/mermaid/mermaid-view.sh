@@ -55,34 +55,6 @@ fi
 
 # Drawing ---------------------------------------------------------------------
 
-draw() {
-  local cols lines
-
-  cols=$(tput cols)
-  lines=$(tput lines)
-
-  # A screen clear does not remove Kitty images. Delete them first.
-  printf '\033_Ga=d,d=A\033\\\033[2J\033[H'
-
-  chafa -f kitty --scale max --align mid,mid --size "${cols}x$((lines - 1))" "$png"
-
-  printf '\033[%d;1H\033[2mq close\033[0m' "$lines"
-}
-
-trap draw WINCH
-
-draw
-
-while true; do
-  IFS= read -rsn1 key
-  read_status=$?
-
-  # A `WINCH` stops `read` with a status above 128. Any other failure is EOF.
-  if [ "$read_status" -gt 128 ]; then continue; fi
-
-  if [ "$read_status" -ne 0 ]; then break; fi
-
-  case "$key" in
-    q | Q | $'\e' | '') break ;;
-  esac
-done
+# Do not use `exec`. The `EXIT` trap must remove the PNG after the viewer
+# closes.
+"$(dirname "$0")/../image/image-view.sh" "$png" "$(basename "$input")"

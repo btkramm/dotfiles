@@ -8,6 +8,11 @@
       "name": "rex-mermaid",
       "description": "Open the Mermaid diagrams an agent writes in a Rex floating pane.",
       "source": "./rex-mermaid"
+    },
+    {
+      "name": "rex-images",
+      "description": "Open a local image in a Rex floating pane when you click its path in an answer.",
+      "source": "./rex-images"
     }
   ]
 }

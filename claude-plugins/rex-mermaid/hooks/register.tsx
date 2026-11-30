@@ -4,6 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Diagram } from '../types'
 
 const MAX_DIAGRAMS = 50
+
 const FENCE = /(```|~~~)mermaid[^\n]*\n([\s\S]*?)\n[ \t]*\1/g
 
 const diagrams = atom({ plugin: 'rex-mermaid', key: 'diagrams' } as const, [], { shape: 'diagrams-1' })

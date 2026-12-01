@@ -1,4 +1,4 @@
-alias ai="claude --dangerously-skip-permissions"
+alias ai='claude --dangerously-skip-permissions --settings "$DOTDIR/config/claude/settings.base.json"'
 
 alias cd="z"
 

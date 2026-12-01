@@ -1,0 +1,69 @@
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "MAX_MCP_OUTPUT_TOKENS": "64000"
+  },
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "worktree": {
+    "baseRef": "fresh"
+  },
+  "enabledPlugins": {
+    "skill-creator@claude-plugins-official": true,
+    "benjakramm@fintual-afp": true,
+    "core@fintual-afp": true,
+    "docs@fintual-afp": true,
+    "docs-foundations@fintual-afp": true,
+    "front@fintual-afp": true,
+    "rex-preview@dotfiles": true,
+    "terminal-browser@terminal-browser": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "fintual-afp": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/btkramm/work/afp/afp/main"
+      }
+    },
+    "dotfiles": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/btkramm/personal/dotfiles/claude-plugins"
+      }
+    },
+    "terminal-browser": {
+      "source": {
+        "source": "github",
+        "repo": "zenbu-labs/terminal-browser"
+      }
+    }
+  },
+  "language": "Español",
+  "autoMemoryEnabled": false,
+  "autoUpdatesChannel": "latest",
+  "editorMode": "vim",
+  "theme": "custom:github-dark-high-contrast",
+  "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true
+}

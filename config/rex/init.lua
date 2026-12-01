@@ -220,7 +220,7 @@ rex.bind('ctrl+shift+0', 'project_tab', { label = 'dotfiles', path = 'personal/d
 
 -- Sessions -------------------------------------------------------------------
 
-rex.bind('ctrl+cmd+p', 'session.switch')
+rex.bind('ctrl+shift+p', 'session.switch')
 
 rex.bind('f7>q', 'session.close')
 

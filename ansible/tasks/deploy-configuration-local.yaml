@@ -70,6 +70,12 @@
         dest: "{{ configuration_symlinks_to_dir }}/skhd"
         state: link
 
+    - name: Create "terminal-browser" symlink
+      ansible.builtin.file:
+        src: "{{ configuration_from_dir }}/terminal-browser"
+        dest: "{{ configuration_symlinks_to_dir }}/terminal-browser"
+        state: link
+
     - name: Create "yabai" symlink
       ansible.builtin.file:
         src: "{{ configuration_from_dir }}/yabai"

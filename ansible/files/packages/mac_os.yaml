@@ -18,6 +18,10 @@ packages:
 
   - smudge/smudge/nightlight
 
+  # terminal-browser
+
+  - terminal-browser
+
   # yabai, skhd and JankyBorders
 
   - asmvik/formulae/skhd

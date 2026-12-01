@@ -21,3 +21,7 @@ export TESSDATA_PREFIX="$HOME/.local/share/tessdata"
 # Claude Code
 
 export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
+
+# terminal-browser
+
+export TERMINAL_BROWSER_NO_TELEMETRY=1

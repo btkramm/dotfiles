@@ -249,36 +249,6 @@ rex.unbind('cmd+r')
 rex.unbind('ctrl+shift+tab')
 rex.unbind('ctrl+tab')
 
--- Scrollback -----------------------------------------------------------------
-
-rex.action({
-  name = 'scrollback_nvim',
-  title = 'Open Scrollback in Neovim',
-  keywords = 'scrollback capture copy pager nvim',
-  run = function(ctx, args)
-    local script = [[
-f=$(mktemp -t rex-scrollback)
-rex capture -s "$1" -b "$2" --unwrap --trim > "$f"
-nvim + "$f"
-rm -f "$f"
-]]
-    local _, err = rex.session.new_layer({
-      bounds = { 0, 0, 1, 1 },
-      focus = true,
-      layout = rex.layout.block({
-        flavor = SHELL,
-        options = { command = { 'sh', '-c', script, 'sh', ctx.session_id, ctx.block_id } },
-      }),
-    })
-
-    if err ~= nil then
-      error(err, 0)
-    end
-  end,
-})
-
-rex.bind('ctrl+shift+p', 'scrollback_nvim')
-
 -- Previews -------------------------------------------------------------------
 
 require('image')

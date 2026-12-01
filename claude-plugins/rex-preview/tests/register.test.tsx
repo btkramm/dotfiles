@@ -39,7 +39,7 @@ test('mermaidBlocks finds backtick and tilde blocks, and diagramKind skips front
 test('a click on a closed Mermaid block opens its diagram in Rex, and other blocks draw as before', async ($, on) => {
   const runs: (readonly string[])[] = []
 
-  mock.env(on, { REX_SESSION: 'session:1', REX_BLOCK: 'block:1' })
+  mock.env(on, { REX_BLOCK: 'block:1' })
   on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data', CLAUDE_CODE_SESSION_ID: 'abc' } }))
   on('fs.write', () => ({ value: undefined }))
   on('process.run', (_, e) => {
@@ -67,7 +67,7 @@ test('a click on a closed Mermaid block opens its diagram in Rex, and other bloc
   await ui.press({ key: 'diagram-block' })
 
   expect(runs).toEqual([
-    ['rex', 'do', '-s', 'session:1', '-b', 'block:1', 'mermaid_preview', 'file=/data/diagram-abc-1.mmd'],
+    ['rex', 'do', '-b', 'block:1', 'mermaid_preview', 'file=/data/diagram-abc-1.mmd'],
   ])
 
   await ui.unmount()
@@ -147,7 +147,7 @@ test('messageParts separates the Mermaid blocks from the Markdown around them', 
 test('a click on a Mermaid block or an image of the same message opens it in Rex', async ($, on) => {
   const runs: (readonly string[])[] = []
 
-  mock.env(on, { HOME: '/Users/me', REX_SESSION: 'session:1', REX_BLOCK: 'block:1' })
+  mock.env(on, { HOME: '/Users/me', REX_BLOCK: 'block:1' })
   on('session.cwd', () => ({ value: '/repo' }))
   on('fs.stat', () => ({ value: { kind: 'file', size: 1, mtimeMs: 0, isLink: false } }))
   on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data', CLAUDE_CODE_SESSION_ID: 'abc' } }))
@@ -172,8 +172,8 @@ test('a click on a Mermaid block or an image of the same message opens it in Rex
   await ui.press({ key: 'image-links-2', link: { href: 'file:///tmp/shot.png' } })
 
   expect(runs).toEqual([
-    ['rex', 'do', '-s', 'session:1', '-b', 'block:1', 'mermaid_preview', 'file=/data/diagram-abc-1.mmd'],
-    ['rex', 'do', '-s', 'session:1', '-b', 'block:1', 'image_preview', 'file=/tmp/shot.png'],
+    ['rex', 'do', '-b', 'block:1', 'mermaid_preview', 'file=/data/diagram-abc-1.mmd'],
+    ['rex', 'do', '-b', 'block:1', 'image_preview', 'file=/tmp/shot.png'],
   ])
 
   await ui.unmount()

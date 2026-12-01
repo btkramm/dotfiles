@@ -239,13 +239,13 @@ async function openInRex(
   fileOf: () => Promise<string>,
   description: string,
 ): Promise<string | undefined> {
-  const session = await $.env.get('REX_SESSION')
+  // Rex exports only `REX_BLOCK`, and it finds the session from the block.
   const block = await $.env.get('REX_BLOCK')
 
-  if (session === undefined || block === undefined) return 'Claude Code is not running inside Rex.'
+  if (block === undefined) return 'Claude Code is not running inside Rex.'
 
   const file = await fileOf()
-  const result = await $.process.run(['rex', 'do', '-s', session, '-b', block, action, `file=${file}`])
+  const result = await $.process.run(['rex', 'do', '-b', block, action, `file=${file}`])
 
   if (result.exitCode !== 0) return `rex could not open ${description}: ${result.stderr.trim()}`
 

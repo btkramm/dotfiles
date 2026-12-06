@@ -28,7 +28,6 @@
     "benjakramm@fintual-afp": true,
     "core@fintual-afp": true,
     "docs@fintual-afp": true,
-    "docs-foundations@fintual-afp": true,
     "front@fintual-afp": true,
     "rex-preview@dotfiles": true,
     "terminal-browser@terminal-browser": true

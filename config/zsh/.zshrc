@@ -95,12 +95,6 @@ source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 export PATH="$PATH:$HOME/.local/bin"
 
-# Python ----------------------------------------------------------------------
-
-if [[ "$OSTYPE" == "darwin"* ]]; then
-  export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$PATH"
-fi
-
 # PostgreSQL ------------------------------------------------------------------
 
 if [[ "$OSTYPE" == "darwin"* ]]; then

@@ -16,7 +16,6 @@ packages:
   - jq
   - mise
   - nmap
-  - restic
   - ripgrep
   - tlrc
   - unzip

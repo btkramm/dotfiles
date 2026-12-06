@@ -13,6 +13,7 @@ packages:
   - docker
   - docker-buildx
   - docker-compose
+  - lazydocker
 
   # Night Light (Raycast)
 

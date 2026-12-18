@@ -1,4 +1,5 @@
-alias ai='claude --dangerously-skip-permissions --settings "$DOTDIR/config/claude/settings.base.json"'
+alias cc='claude --dangerously-skip-permissions --settings "$DOTDIR/config/claude/settings.base.json"'
+alias cx="codex --dangerously-bypass-approvals-and-sandbox"
 
 alias cd="z"
 

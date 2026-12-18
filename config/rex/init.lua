@@ -190,7 +190,7 @@ rex.action({
   end,
 })
 
-local ai = { 'zsh', '-il', '-c', 'ai' }
+local ai = { 'zsh', '-il', '-c', 'cc' }
 local yazi = {
   'zsh',
   '-il',
